@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ของขวัญให้น้องจูเนียร์</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Kodchasan:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Kodchasan', sans-serif;
+    background: linear-gradient(135deg, #ffd6e8, #ffeccf);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.card {
+    background: #fff;
+    width: 100%;
+    max-width: 380px;
+    padding: 22px;
+    border-radius: 28px;
+    box-shadow: 0 15px 35px rgba(255,105,180,.25);
+    text-align: center;
+}
+h1 {
+    color: #ff5fa2;
+    font-size: 22px;
+}
+select, input, button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    border-radius: 14px;
+    border: none;
+    font-size: 15px;
+}
+select, input {
+    background: #fff0f6;
+}
+button {
+    background: linear-gradient(135deg, #ff7eb3, #ff758c);
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+.qr {
+    width: 220px;
+    margin: 14px auto;
+    border-radius: 18px;
+    border: 4px dashed #ffd1e6;
+}
+.total {
+    margin-top: 10px;
+    font-weight: bold;
+    color: #2e7d32;
+}
+.thank {
+    display: none;
+}
+.heart {
+    font-size: 46px;
+}
+.thank img {
+    width: 160px;
+    border-radius: 20px;
+    margin: 10px 0;
+}
+.list {
+    margin-top: 10px;
+    font-size: 13px;
+    color: #555;
+    text-align: left;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card" id="main">
+    <h1>🎁 ของขวัญให้น้องจูเนียร์</h1>
+
+    <!-- ✅ เพิ่มพี่เมย์ -->
+    <select id="name">
+        <option value="">👤 เลือกชื่อ</option>
+        <option>ป้าใบ</option>
+        <option>ลุงโอ๋</option>
+        <option>พี่จูน</option>
+        <option>พี่ออฟ</option>
+        <option>แม่ไร</option>
+        <option>พ่อเอ</option>
+        <option>พี่เมย์</option>
+    </select>
+
+    <!-- ✅ จำนวนเงิน 100–1000 -->
+    <select id="amount">
+        <option value="">💰 เลือกจำนวนเงิน</option>
+        <option value="100">100 บาท</option>
+        <option value="200">200 บาท</option>
+        <option value="300">300 บาท</option>
+        <option value="400">400 บาท</option>
+        <option value="500">500 บาท</option>
+        <option value="600">600 บาท</option>
+        <option value="700">700 บาท</option>
+        <option value="800">800 บาท</option>
+        <option value="900">900 บาท</option>
+        <option value="1000">1,000 บาท</option>
+    </select>
+
+    <!-- แนบสลิป -->
+    <input type="file" id="slip" accept="image/*">
+
+    <!-- QR -->
+    <img src="qr.jpg" class="qr">
+
+    <button onclick="pay()">💖 จ่ายแล้ว</button>
+
+    <div class="total" id="total">ยอดรวม: 0 บาท</div>
+
+    <div class="list" id="paidList"></div>
+</div>
+
+<div class="card thank" id="thank">
+    <div class="heart">💝</div>
+
+    <img src="jud.jpg" alt="น้องจู">
+
+    <h1 id="thanksText"></h1>
+
+    <div class="total" id="finalTotal"></div>
+</div>
+
+<script>
+let data = JSON.parse(localStorage.getItem("donateData")) || {
+    total: 0,
+    records: []
+};
+
+updateUI();
+
+function pay() {
+    const name = document.getElementById("name").value;
+    const amount = document.getElementById("amount").value;
+    const slip = document.getElementById("slip").files[0];
+
+    if (!name || !amount || !slip) {
+        alert("กรุณาเลือกชื่อ จำนวนเงิน และแนบสลิปก่อนนะ 🥺");
+        return;
+    }
+
+    const slipKey = name + "_" + slip.size;
+
+    if (data.records.some(r => r.slipKey === slipKey)) {
+        alert("❌ สลิปนี้เคยใช้แล้วนะ");
+        return;
+    }
+
+    data.total += Number(amount);
+    data.records.push({
+        name,
+        amount: Number(amount),
+        slipKey
+    });
+
+    localStorage.setItem("donateData", JSON.stringify(data));
+
+    document.getElementById("main").style.display = "none";
+    document.getElementById("thank").style.display = "block";
+
+    document.getElementById("thanksText").innerText =
+        "น้องจูดี้ ขอบคุณ " + name + " มากน้าง้าบ 🥰";
+
+    document.getElementById("finalTotal").innerText =
+        "💰 ยอดรวมตอนนี้: " + data.total + " บาท";
+
+    if (data.total >= 1000) {
+        alert("🎉 ครบ 1,000 บาทแล้ว!");
+    }
+
+    updateUI();
+}
+
+function updateUI() {
+    document.getElementById("total").innerText =
+        "ยอดรวม: " + data.total + " บาท";
+
+    const list = data.records
+        .map(r => `• ${r.name} : ${r.amount} บาท`)
+        .join("<br>");
+
+    document.getElementById("paidList").innerHTML =
+        list ? "<b>รายชื่อผู้โอนแล้ว</b><br>" + list : "";
+}
+</script>
+
+</body>
+</html>
